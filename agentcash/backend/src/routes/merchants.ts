@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
 import { AppError, errorBody } from "../lib/errors.js";
 import * as auditLog from "../lib/audit-log.js";
+import { trades } from "./trades.js";
 
 interface MerchantProfile {
   address: string;
@@ -103,5 +104,18 @@ export async function merchantsRoutes(app: FastifyInstance) {
     });
     auditLog.record("merchant.profile_updated", address);
     return m;
+  });
+
+  // GET /api/merchants/:address/trades — merchant's trade inbox
+  app.get("/merchants/:address/trades", async (req, reply) => {
+    const { address } = req.params as { address: string };
+    if (!merchants.has(address)) {
+      return reply.code(404).send({ error: "not_found", message: "merchant not found" });
+    }
+    const { state } = req.query as { state?: string };
+    let inbox = [...trades.values()].filter((t) => t.seller === address);
+    if (state) inbox = inbox.filter((t) => t.state === state);
+    inbox.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return { trades: inbox, count: inbox.length };
   });
 }
