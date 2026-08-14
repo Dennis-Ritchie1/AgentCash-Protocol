@@ -1,5 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
+import { AppError, errorBody } from "../lib/errors.js";
 
 interface Intent {
   id: string;
