@@ -1,5 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
+import { AppError, errorBody } from "../lib/errors.js";
+import * as auditLog from "../lib/audit-log.js";
 
 interface MerchantProfile {
   address: string;
@@ -19,6 +22,16 @@ export async function merchantsRoutes(app: FastifyInstance) {
   // POST /api/merchants — register merchant
   app.post("/merchants", async (req, reply) => {
     const body = req.body as Partial<MerchantProfile>;
+    try {
+      assert(isNonEmptyString(body.name), "name is required");
+      assert(isNonEmptyString(body.location), "location is required");
+      if (body.rate !== undefined) assert(isPositiveNumber(body.rate), "rate must be a positive number");
+      if (body.max_usdc !== undefined) assert(isPositiveNumber(body.max_usdc), "max_usdc must be a positive number");
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
+
     const address = body.address ?? `G${nanoid(55)}`;
     const profile: MerchantProfile = {
       address,
@@ -32,6 +45,7 @@ export async function merchantsRoutes(app: FastifyInstance) {
       registered_at: new Date().toISOString(),
     };
     merchants.set(address, profile);
+    auditLog.record("merchant.registered", address, undefined, { name: profile.name });
     return reply.code(201).send(profile);
   });
 
