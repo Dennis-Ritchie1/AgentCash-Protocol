@@ -28,7 +28,7 @@ export default function QRReveal() {
       <div style={s.sub}>Merchant scans → USDC released</div>
 
       <div style={s.qrBox}>
-        <div style={s.qrPlaceholder}>▦</div>
+        <div style={s.qrPlaceholder} role="img" aria-label={`QR code to claim trade ${tradeId}`}>▦</div>
         <div style={s.qrId}>agentcash://claim?id={tradeId}&secret=demo</div>
       </div>
 
