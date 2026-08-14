@@ -1,5 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import { assert, isNonEmptyString } from "../lib/validation.js";
+import { AppError, errorBody } from "../lib/errors.js";
+import { rateLimit } from "../lib/rate-limit.js";
 
 interface Message {
   id: string;
