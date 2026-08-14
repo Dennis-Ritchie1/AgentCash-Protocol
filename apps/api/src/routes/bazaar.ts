@@ -77,6 +77,13 @@ export async function bazaarRoutes(app: FastifyInstance) {
     { config: { price: "0.002" } },
     async (req, reply) => {
       const { intent_id, rate, agent } = req.body as Record<string, string>;
+      try {
+        assert(isNonEmptyString(intent_id), "intent_id is required");
+        assert(isPositiveNumber(rate), "rate must be a positive number");
+      } catch (err) {
+        if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+        throw err;
+      }
       const quote_id = `quote-${nanoid(8)}`;
       const quote = { quote_id, intent_id, rate, agent, created_at: new Date().toISOString() };
       quotes.set(quote_id, quote);
