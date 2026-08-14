@@ -23,7 +23,7 @@ export default function ClaimQR() {
       <div style={s.title}>Show this QR to the merchant</div>
 
       <div style={s.qrBox}>
-        <div style={s.qrIcon}>▦</div>
+        <div style={s.qrIcon} role="img" aria-label={`QR code to claim trade ${id}`}>▦</div>
         <div style={s.id}>agentcash://claim?id={id}</div>
       </div>
 
