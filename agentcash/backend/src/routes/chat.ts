@@ -16,9 +16,17 @@ const rooms = new Map<string, Message[]>();
 
 export async function chatRoutes(app: FastifyInstance) {
   // POST /api/chat/:trade_id — send message
-  app.post("/chat/:trade_id", async (req, reply) => {
+  app.post("/chat/:trade_id", { preHandler: rateLimit(30, 60_000) }, async (req, reply) => {
     const { trade_id } = req.params as { trade_id: string };
     const { from, text } = req.body as { from: string; text: string };
+    try {
+      assert(isNonEmptyString(from), "from is required");
+      assert(isNonEmptyString(text), "text is required");
+      assert(text.length <= 2000, "text must be 2000 characters or fewer");
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
     const msg: Message = { id: nanoid(8), trade_id, from, text, created_at: new Date().toISOString() };
     if (!rooms.has(trade_id)) rooms.set(trade_id, []);
     rooms.get(trade_id)!.push(msg);
