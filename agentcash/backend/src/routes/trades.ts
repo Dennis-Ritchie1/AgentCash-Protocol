@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
-import type { TradeState } from "../lib/state-machine.js";
+import { assertTransition, type TradeState } from "../lib/state-machine.js";
 import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
 import { AppError, errorBody } from "../lib/errors.js";
 import { rateLimit } from "../lib/rate-limit.js";
@@ -73,9 +73,17 @@ export async function tradesRoutes(app: FastifyInstance) {
     const { id } = req.params as { id: string };
     const { state } = req.body as { state: TradeState };
     const trade = trades.get(id);
-    if (!trade) return reply.code(404).send({ error: "not found" });
+    if (!trade) return reply.code(404).send({ error: "not_found", message: "trade not found" });
+    try {
+      assertTransition(trade.state, state);
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
+    const from = trade.state;
     trade.state = state;
     trade.updated_at = new Date().toISOString();
+    auditLog.record("trade.state_changed", id, undefined, { from, to: state });
     return trade;
   });
 
