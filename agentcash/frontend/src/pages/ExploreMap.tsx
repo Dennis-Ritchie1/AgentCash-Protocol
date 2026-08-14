@@ -53,7 +53,28 @@ export default function ExploreMap() {
         <span style={{ alignSelf: "center", color: "#888", fontSize: 12 }}>MXN</span>
       </div>
 
-      {MERCHANTS.map(m => (
+      {loading && (
+        <>
+          <div style={{ ...s.card, display: "flex", flexDirection: "column", gap: 8 }}>
+            <Skeleton height={16} width="60%" />
+            <Skeleton height={12} width="40%" />
+          </div>
+          <div style={{ ...s.card, display: "flex", flexDirection: "column", gap: 8 }}>
+            <Skeleton height={16} width="60%" />
+            <Skeleton height={12} width="40%" />
+          </div>
+        </>
+      )}
+
+      {!loading && MERCHANTS.length === 0 && (
+        <EmptyState
+          icon="🔍"
+          title="No cash providers nearby"
+          hint="Try a different neighborhood or check back soon."
+        />
+      )}
+
+      {!loading && MERCHANTS.map(m => (
         <div key={m.id} style={s.card}>
           <div style={s.cardHeader}>
             <div>
