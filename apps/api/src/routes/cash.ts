@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
 import { MERCHANTS } from "../data/merchants.js";
+import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
+import { AppError, errorBody } from "../lib/errors.js";
 
 // In-memory store for demo requests
 const requests = new Map<string, object>();
