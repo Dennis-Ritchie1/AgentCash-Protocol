@@ -1,7 +1,8 @@
 import Fastify from "fastify";
-import { tradesRoutes } from "./routes/trades.js";
+import { tradesRoutes, trades } from "./routes/trades.js";
 import { merchantsRoutes } from "./routes/merchants.js";
 import { chatRoutes } from "./routes/chat.js";
+import * as auditLog from "./lib/audit-log.js";
 
 const app = Fastify({ logger: true });
 
