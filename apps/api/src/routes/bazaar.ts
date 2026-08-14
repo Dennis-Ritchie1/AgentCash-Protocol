@@ -37,6 +37,13 @@ export async function bazaarRoutes(app: FastifyInstance) {
     { config: { price: "0.005" } },
     async (req, reply) => {
       const body = req.body as Partial<Intent>;
+      try {
+        assert(isNonEmptyString(body.agent), "agent is required");
+        assert(isPositiveNumber(body.amount), "amount must be a positive number");
+      } catch (err) {
+        if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+        throw err;
+      }
       const id = `intent-${nanoid(8)}`;
       const intent: Intent = {
         id,
