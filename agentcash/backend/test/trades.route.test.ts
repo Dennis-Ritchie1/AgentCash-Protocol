@@ -79,6 +79,23 @@ test("GET /api/trades/:id/receipt returns a summary", async () => {
   assert.equal(receipt.json().trade_id, id);
 });
 
+test("GET /api/trades/:id/audit returns the trade's event history", async () => {
+  const app = await buildApp();
+  const create = await app.inject({
+    method: "POST",
+    url: "/api/trades",
+    payload: { buyer: "alice", seller: "bob", amount_usdc: 10, rate: 17 },
+  });
+  const { id } = create.json();
+  await app.inject({ method: "POST", url: `/api/trades/${id}/cancel` });
+
+  const audit = await app.inject({ method: "GET", url: `/api/trades/${id}/audit` });
+  assert.equal(audit.statusCode, 200);
+  const events = audit.json().entries.map((e: { event: string }) => e.event);
+  assert.ok(events.includes("trade.created"));
+  assert.ok(events.includes("trade.cancelled"));
+});
+
 test("GET /api/trades filters by state and paginates", async () => {
   // unique buyer so this test's count isn't polluted by the shared in-memory
   // trade store used by earlier tests in this file
