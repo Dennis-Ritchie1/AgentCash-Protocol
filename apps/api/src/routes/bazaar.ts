@@ -35,7 +35,7 @@ export async function bazaarRoutes(app: FastifyInstance) {
   // POST /api/v1/bazaar/intent — $0.005
   app.post(
     "/bazaar/intent",
-    { config: { price: "0.005" } },
+    { config: { price: "0.005" }, preHandler: rateLimit(20, 60_000) },
     async (req, reply) => {
       const body = req.body as Partial<Intent>;
       try {
