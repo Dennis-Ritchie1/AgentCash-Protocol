@@ -104,6 +104,23 @@ export async function tradesRoutes(app: FastifyInstance) {
     return trade;
   });
 
+  // POST /api/trades/:id/complete — buyer confirms cash received, seller gets released funds
+  app.post("/trades/:id/complete", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const trade = trades.get(id);
+    if (!trade) return reply.code(404).send({ error: "not_found", message: "trade not found" });
+    try {
+      assertTransition(trade.state, "completed");
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
+    trade.state = "completed";
+    trade.updated_at = new Date().toISOString();
+    auditLog.record("trade.completed", id);
+    return trade;
+  });
+
   // GET /api/trades — list all (for a user)
   app.get("/trades", async (req) => {
     const { address } = req.query as { address?: string };
