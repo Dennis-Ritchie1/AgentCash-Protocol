@@ -44,7 +44,7 @@ export default function QRReveal() {
       </div>
 
       {released ? (
-        <div style={s.released}>✓ USDC Released! Trade complete.</div>
+        <div style={s.released} role="status" aria-live="polite">✓ USDC Released! Trade complete.</div>
       ) : (
         <button style={s.releaseBtn} onClick={() => setReleased(true)}>
           Confirm Cash Received
