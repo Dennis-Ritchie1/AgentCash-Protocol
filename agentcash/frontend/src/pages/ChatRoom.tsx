@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import EmptyState from "../components/EmptyState";
 
 const s: Record<string, React.CSSProperties> = {
   wrap: { display: "flex", flexDirection: "column", height: "calc(100vh - 70px)" },
@@ -47,6 +48,9 @@ export default function ChatRoom() {
       </div>
 
       <div style={s.messages}>
+        {messages.length === 0 && (
+          <EmptyState icon="💬" title="No messages yet" hint="Say hi to coordinate the handoff." />
+        )}
         {messages.map((m, i) => (
           <div key={i} style={m.from === "system" ? s.system : { ...s.bubble, ...(m.from === "me" ? s.mine : s.theirs) }}>
             {m.text}
