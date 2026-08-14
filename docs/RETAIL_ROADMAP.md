@@ -29,11 +29,11 @@
 
 ## Milestones
 
-| Milestone | Focus |
-|-----------|-------|
-| Core Retail Flow | Trade creation, state machine, cancel/timeout/refund, receipts |
-| Backend Hardening | Auth, audit log, error taxonomy, rate limiting |
-| Merchant Operations | Onboarding, profile, availability, trade inbox |
-| Frontend Quality | Empty states, a11y, loading skeletons |
-| Store Readiness | Account deletion, privacy, support path |
-| Documentation | Per-folder READMEs, env docs, local setup |
+| Milestone | Focus | Status |
+|-----------|-------|--------|
+| Core Retail Flow | Trade creation, state machine, cancel/timeout/refund, receipts | ✅ Backend done (in-memory) — on-chain wiring pending |
+| Backend Hardening | Auth, audit log, error taxonomy, rate limiting | 🟡 Audit log, error taxonomy, rate limiting done — auth persistence pending |
+| Merchant Operations | Onboarding, profile, availability, trade inbox | ✅ Backend done |
+| Frontend Quality | Empty states, a11y, loading skeletons | 🟡 Started (ExploreMap, ChatRoom, Home, QRReveal, ClaimQR) |
+| Store Readiness | Account deletion, privacy, support path | 🟡 Merchant deletion done — privacy/support path pending |
+| Documentation | Per-folder READMEs, env docs, local setup | ✅ Done |
