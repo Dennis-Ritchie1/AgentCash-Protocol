@@ -63,7 +63,16 @@ export async function cashRoutes(app: FastifyInstance) {
   app.get("/cash/request/:id", async (req, reply) => {
     const { id } = req.params as { id: string };
     const record = requests.get(id);
-    if (!record) return reply.code(404).send({ error: "not found" });
+    if (!record) return reply.code(404).send({ error: "not_found", message: "cash request not found" });
     return record;
+  });
+
+  // GET /api/v1/cash/requests — free, buyer's cash request history
+  app.get("/cash/requests", async (req) => {
+    const { buyer_address } = req.query as { buyer_address?: string };
+    let all = [...requests.values()] as Array<{ buyer: string; created_at: string }>;
+    if (buyer_address) all = all.filter((r) => r.buyer === buyer_address);
+    all.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return { requests: all, count: all.length };
   });
 }
