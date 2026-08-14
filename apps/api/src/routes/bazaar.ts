@@ -95,7 +95,7 @@ export async function bazaarRoutes(app: FastifyInstance) {
   // POST /api/v1/bazaar/accept — $0.005
   app.post(
     "/bazaar/accept",
-    { config: { price: "0.005" } },
+    { config: { price: "0.005" }, preHandler: rateLimit(20, 60_000) },
     async (req, reply) => {
       const { intent_id } = req.body as { intent_id: string };
       const intent = intents.get(intent_id);
