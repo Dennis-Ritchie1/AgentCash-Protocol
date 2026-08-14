@@ -98,7 +98,7 @@ export async function bazaarRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const { intent_id } = req.body as { intent_id: string };
       const intent = intents.get(intent_id);
-      if (!intent) return reply.code(404).send({ error: "intent not found" });
+      if (!intent) return reply.code(404).send({ error: "not_found", message: "intent not found" });
       intent.status = "accepted";
       return reply.code(201).send({
         intent_id,
