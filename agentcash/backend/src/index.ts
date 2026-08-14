@@ -18,6 +18,12 @@ app.get("/health", async () => ({
   open_trades: [...trades.values()].filter((t) => t.state === "pending" || t.state === "locked").length,
 }));
 
+// GET /api/audit — recent audit log entries, for ops visibility
+app.get("/api/audit", async (req) => {
+  const { limit } = req.query as { limit?: string };
+  return { entries: auditLog.list(Number(limit ?? 50)) };
+});
+
 const port = Number(process.env.PORT ?? 3002);
 app.listen({ port, host: "0.0.0.0" }, (err) => {
   if (err) { app.log.error(err); process.exit(1); }
