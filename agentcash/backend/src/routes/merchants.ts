@@ -57,6 +57,14 @@ export async function merchantsRoutes(app: FastifyInstance) {
     return { merchants: list, count: list.length };
   });
 
+  // GET /api/merchants/:address — profile
+  app.get("/merchants/:address", async (req, reply) => {
+    const { address } = req.params as { address: string };
+    const m = merchants.get(address);
+    if (!m) return reply.code(404).send({ error: "not_found", message: "merchant not found" });
+    return m;
+  });
+
   // PATCH /api/merchants/:address/availability
   app.patch("/merchants/:address/availability", async (req, reply) => {
     const { address } = req.params as { address: string };
