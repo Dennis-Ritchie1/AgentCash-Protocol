@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
 import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
 import { AppError, errorBody } from "../lib/errors.js";
+import { rateLimit } from "../lib/rate-limit.js";
 
 interface Intent {
   id: string;
