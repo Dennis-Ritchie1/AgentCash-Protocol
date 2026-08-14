@@ -153,13 +153,22 @@ export async function tradesRoutes(app: FastifyInstance) {
     return buildReceipt(trade);
   });
 
-  // GET /api/trades — list all (for a user)
+  // GET /api/trades — history for a user, filterable by state, paginated
   app.get("/trades", async (req) => {
-    const { address } = req.query as { address?: string };
-    const all = [...trades.values()];
-    const filtered = address
-      ? all.filter((t) => t.buyer === address || t.seller === address)
-      : all;
-    return { trades: filtered, count: filtered.length };
+    const { address, state, limit, offset } = req.query as {
+      address?: string;
+      state?: TradeState;
+      limit?: string;
+      offset?: string;
+    };
+    let all = [...trades.values()];
+    if (address) all = all.filter((t) => t.buyer === address || t.seller === address);
+    if (state) all = all.filter((t) => t.state === state);
+    all.sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+    const off = Math.max(0, Number(offset ?? 0) || 0);
+    const lim = Math.max(1, Number(limit ?? all.length) || all.length);
+    const page = all.slice(off, off + lim);
+    return { trades: page, count: page.length, total: all.length };
   });
 }
