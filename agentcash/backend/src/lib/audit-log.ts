@@ -26,3 +26,7 @@ export function record(event: string, subject: string, actor?: string, meta?: Re
 export function list(limit = 50): AuditEntry[] {
   return entries.slice(-limit).reverse();
 }
+
+export function listBySubject(subject: string): AuditEntry[] {
+  return entries.filter((e) => e.subject === subject).reverse();
+}
