@@ -26,6 +26,13 @@ export async function cashRoutes(app: FastifyInstance) {
     { config: { price: "0.01" } },
     async (req, reply) => {
       const { amount_usdc, lat, lng, buyer_address } = req.body as Record<string, string>;
+      try {
+        assert(isNonEmptyString(buyer_address), "buyer_address is required");
+        assert(isPositiveNumber(amount_usdc), "amount_usdc must be a positive number");
+      } catch (err) {
+        if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+        throw err;
+      }
       const merchant = MERCHANTS.find((m) => m.available) ?? MERCHANTS[0];
       const request_id = `acr-${nanoid(8)}`;
       const secret = nanoid(32);
