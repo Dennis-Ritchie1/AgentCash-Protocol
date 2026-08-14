@@ -106,6 +106,24 @@ export async function merchantsRoutes(app: FastifyInstance) {
     return m;
   });
 
+  // DELETE /api/merchants/:address — account deletion, blocked while trades are open
+  app.delete("/merchants/:address", async (req, reply) => {
+    const { address } = req.params as { address: string };
+    if (!merchants.has(address)) {
+      return reply.code(404).send({ error: "not_found", message: "merchant not found" });
+    }
+    const hasOpenTrades = [...trades.values()].some(
+      (t) => t.seller === address && (t.state === "pending" || t.state === "locked")
+    );
+    if (hasOpenTrades) {
+      const err = new AppError("conflict", "cannot delete a merchant with open trades");
+      return reply.code(err.status).send(errorBody(err));
+    }
+    merchants.delete(address);
+    auditLog.record("merchant.deleted", address);
+    return reply.code(204).send();
+  });
+
   // GET /api/merchants/:address/trades — merchant's trade inbox
   app.get("/merchants/:address/trades", async (req, reply) => {
     const { address } = req.params as { address: string };
