@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import { rateLimit } from "../lib/rate-limit.js";
 
 let totalFunded = 0;
 let fundCount = 0;
@@ -8,7 +9,7 @@ export async function fundRoutes(app: FastifyInstance) {
   // POST /api/v1/fund — $0.10 — meta-demo: protocol funds itself
   app.post(
     "/fund",
-    { config: { price: "0.10" } },
+    { config: { price: "0.10" }, preHandler: rateLimit(10, 60_000) },
     async (req, reply) => {
       totalFunded += 0.10;
       fundCount += 1;
