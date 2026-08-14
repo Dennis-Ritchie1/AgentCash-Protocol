@@ -12,6 +12,7 @@ const SERVICES = [
   { name: "Service discovery", endpoint: "GET /api/v1/services", price: "free", why_pay: "Full catalog with prices and examples" },
   { name: "Agent skill", endpoint: "GET /skill.md", price: "free", why_pay: "SKILL.md for Claude / OpenAI tool use autodiscovery" },
   { name: "Request status", endpoint: "GET /api/v1/cash/request/:id", price: "free", why_pay: "Poll pending cash request" },
+  { name: "Request history", endpoint: "GET /api/v1/cash/requests", price: "free", why_pay: "Buyer's past cash requests, for receipts and support" },
 ];
 
 export async function servicesRoutes(app: FastifyInstance) {
