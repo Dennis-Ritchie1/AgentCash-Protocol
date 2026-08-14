@@ -4,6 +4,7 @@ import { MERCHANTS } from "../data/merchants.js";
 import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
 import { AppError, errorBody } from "../lib/errors.js";
 import { rateLimit } from "../lib/rate-limit.js";
+import { haversineKm } from "../lib/geo.js";
 
 // In-memory store for demo requests
 const requests = new Map<string, object>();
@@ -17,6 +18,15 @@ export async function cashRoutes(app: FastifyInstance) {
       const { lat, lng, available } = req.query as Record<string, string>;
       let results = [...MERCHANTS];
       if (available === "true") results = results.filter((m) => m.available);
+
+      const userLat = Number(lat);
+      const userLng = Number(lng);
+      if (Number.isFinite(userLat) && Number.isFinite(userLng)) {
+        results = results
+          .map((m) => ({ ...m, distance_km: Number(haversineKm(userLat, userLng, m.lat, m.lng).toFixed(2)) }))
+          .sort((a, b) => a.distance_km - b.distance_km);
+      }
+
       return { merchants: results, count: results.length };
     }
   );
