@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { MERCHANTS } from "../data/merchants.js";
 import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
 import { AppError, errorBody } from "../lib/errors.js";
+import { rateLimit } from "../lib/rate-limit.js";
 
 // In-memory store for demo requests
 const requests = new Map<string, object>();
@@ -23,7 +24,7 @@ export async function cashRoutes(app: FastifyInstance) {
   // POST /api/v1/cash/request — $0.01
   app.post(
     "/cash/request",
-    { config: { price: "0.01" } },
+    { config: { price: "0.01" }, preHandler: rateLimit(30, 60_000) },
     async (req, reply) => {
       const { amount_usdc, lat, lng, buyer_address } = req.body as Record<string, string>;
       try {
