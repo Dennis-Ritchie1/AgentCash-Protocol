@@ -291,6 +291,20 @@ cd contracts && cargo test
 
 ---
 
+## Testing
+
+```bash
+cd agentcash/backend && npm test   # trade/merchant/chat lifecycle — node:test via tsx
+cd apps/api && npm test            # cash/bazaar routes + rate limiting — node:test via tsx
+cd contracts && cargo test         # 32 Soroban contract tests
+```
+
+No build step is required for the TypeScript test suites — `tsx --test`
+runs `.ts` sources directly. See `docs/LOCAL_SETUP.md` for the full local
+setup and `docs/ENVIRONMENT.md` for what each `.env` variable does.
+
+---
+
 ## Architecture
 
 ```
