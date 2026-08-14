@@ -70,8 +70,38 @@ export async function merchantsRoutes(app: FastifyInstance) {
     const { address } = req.params as { address: string };
     const { available } = req.body as { available: boolean };
     const m = merchants.get(address);
-    if (!m) return reply.code(404).send({ error: "not found" });
+    if (!m) return reply.code(404).send({ error: "not_found", message: "merchant not found" });
     m.available = available;
+    auditLog.record("merchant.availability_changed", address, undefined, { available });
+    return m;
+  });
+
+  // PATCH /api/merchants/:address — update profile fields
+  app.patch("/merchants/:address", async (req, reply) => {
+    const { address } = req.params as { address: string };
+    const m = merchants.get(address);
+    if (!m) return reply.code(404).send({ error: "not_found", message: "merchant not found" });
+
+    const body = req.body as Partial<MerchantProfile>;
+    try {
+      if (body.name !== undefined) assert(isNonEmptyString(body.name), "name must be non-empty");
+      if (body.location !== undefined) assert(isNonEmptyString(body.location), "location must be non-empty");
+      if (body.rate !== undefined) assert(isPositiveNumber(body.rate), "rate must be a positive number");
+      if (body.max_usdc !== undefined) assert(isPositiveNumber(body.max_usdc), "max_usdc must be a positive number");
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
+
+    Object.assign(m, {
+      name: body.name ?? m.name,
+      location: body.location ?? m.location,
+      lat: body.lat ?? m.lat,
+      lng: body.lng ?? m.lng,
+      rate: body.rate ?? m.rate,
+      max_usdc: body.max_usdc ?? m.max_usdc,
+    });
+    auditLog.record("merchant.profile_updated", address);
     return m;
   });
 }
