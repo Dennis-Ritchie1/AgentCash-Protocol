@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import EmptyState from "../components/EmptyState";
+import Skeleton from "../components/Skeleton";
 
 const MERCHANTS = [
   { id: "m1", name: "Farmacia Guadalupe", address: "Orizaba 45, Roma Norte", distance: "0.3 km", rate: 17.2, tier: "Maestro 🍄", available: true, trades: 312 },
@@ -27,6 +29,12 @@ const s: Record<string, React.CSSProperties> = {
 export default function ExploreMap() {
   const navigate = useNavigate();
   const [amount, setAmount] = useState("500");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div style={s.wrap}>
