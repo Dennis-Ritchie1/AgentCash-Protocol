@@ -1,7 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import type { TradeState } from "../lib/state-machine.js";
+import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js";
+import { AppError, errorBody } from "../lib/errors.js";
+import { rateLimit } from "../lib/rate-limit.js";
+import * as auditLog from "../lib/audit-log.js";
 
-type TradeState = "pending" | "locked" | "completed" | "cancelled" | "refunded";
+const TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes to walk to the merchant and claim
 
 interface Trade {
   id: string;
@@ -15,15 +20,27 @@ interface Trade {
   claim_url: string;
   created_at: string;
   updated_at: string;
+  timeout_at: string;
 }
 
-const trades = new Map<string, Trade>();
+export const trades = new Map<string, Trade>();
 
 export async function tradesRoutes(app: FastifyInstance) {
   // POST /api/trades — create trade
-  app.post("/trades", async (req, reply) => {
+  app.post("/trades", { preHandler: rateLimit(20, 60_000) }, async (req, reply) => {
     const { buyer, seller, amount_usdc, rate } = req.body as Record<string, string | number>;
+    try {
+      assert(isNonEmptyString(buyer), "buyer is required");
+      assert(isNonEmptyString(seller), "seller is required");
+      assert(isPositiveNumber(Number(amount_usdc)), "amount_usdc must be a positive number");
+      assert(isPositiveNumber(Number(rate)), "rate must be a positive number");
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
+
     const id = `trade-${nanoid(10)}`;
+    const now = new Date();
     const trade: Trade = {
       id,
       buyer: String(buyer),
@@ -34,10 +51,12 @@ export async function tradesRoutes(app: FastifyInstance) {
       state: "pending",
       secret_hash: nanoid(64),
       claim_url: `https://app.agentcash.xyz/claim/${id}`,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+      timeout_at: new Date(now.getTime() + TIMEOUT_MS).toISOString(),
     };
     trades.set(id, trade);
+    auditLog.record("trade.created", id, trade.buyer, { seller: trade.seller, amount_usdc: trade.amount_usdc });
     return reply.code(201).send(trade);
   });
 
@@ -45,7 +64,7 @@ export async function tradesRoutes(app: FastifyInstance) {
   app.get("/trades/:id", async (req, reply) => {
     const { id } = req.params as { id: string };
     const trade = trades.get(id);
-    if (!trade) return reply.code(404).send({ error: "not found" });
+    if (!trade) return reply.code(404).send({ error: "not_found", message: "trade not found" });
     return trade;
   });
 
