@@ -5,6 +5,7 @@ import { assert, isNonEmptyString, isPositiveNumber } from "../lib/validation.js
 import { AppError, errorBody } from "../lib/errors.js";
 import { rateLimit } from "../lib/rate-limit.js";
 import * as auditLog from "../lib/audit-log.js";
+import { buildReceipt } from "../lib/receipts.js";
 
 const TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes to walk to the merchant and claim
 
@@ -142,6 +143,14 @@ export async function tradesRoutes(app: FastifyInstance) {
     trade.updated_at = new Date().toISOString();
     auditLog.record("trade.refunded", id);
     return trade;
+  });
+
+  // GET /api/trades/:id/receipt — human-readable receipt for a trade
+  app.get("/trades/:id/receipt", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const trade = trades.get(id);
+    if (!trade) return reply.code(404).send({ error: "not_found", message: "trade not found" });
+    return buildReceipt(trade);
   });
 
   // GET /api/trades — list all (for a user)
