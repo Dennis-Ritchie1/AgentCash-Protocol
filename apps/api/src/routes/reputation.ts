@@ -16,7 +16,7 @@ export async function reputationRoutes(app: FastifyInstance) {
       const { address } = req.params as { address: string };
       const merchant = MERCHANTS.find((m) => m.address === address);
       if (!merchant) {
-        return reply.code(404).send({ error: "merchant not found" });
+        return reply.code(404).send({ error: "not_found", message: "merchant not found" });
       }
       return {
         address,
