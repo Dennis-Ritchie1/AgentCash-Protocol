@@ -10,7 +10,8 @@ const buckets = new Map<string, Bucket>();
 
 export function rateLimit(max: number, windowMs: number) {
   return async function rateLimitHook(req: FastifyRequest, reply: FastifyReply) {
-    const key = req.ip ?? "unknown";
+    const route = req.routeOptions?.url ?? req.url;
+    const key = `${route}:${req.ip ?? "unknown"}`;
     const now = Date.now();
     const bucket = buckets.get(key);
 
