@@ -211,17 +211,19 @@ cd contracts && cargo test
 
 ```
 agentcash-protocol/
-├── contracts/
+├── contracts/                  # see contracts/README.md
 │   ├── htlc-core/              # HashedTimeLock shared types (Rust)
 │   ├── atomic-swap/            # AtomicSwapHTLC — cross-chain HTLC, 15 tests
 │   └── agentcash-escrow/       # P2P escrow with platform fee, 17 tests
 ├── agentcash/
-│   ├── backend/                # P2P backend (Node/Fastify, port 3002)
-│   │   └── src/routes/
-│   │       ├── trades.ts       # Trade CRUD + state machine
-│   │       ├── merchants.ts    # Provider registration + availability
-│   │       └── chat.ts         # User ↔ merchant coordination
-│   └── frontend/               # Mobile app (React/Vite, port 5181)
+│   ├── backend/                # P2P backend (Node/Fastify, port 3002) — see README
+│   │   ├── src/lib/            # errors, validation, state-machine, rate-limit, audit-log, receipts
+│   │   ├── src/routes/
+│   │   │   ├── trades.ts       # Trade lifecycle: create/cancel/complete/refund/receipt/history/audit
+│   │   │   ├── merchants.ts    # Registration, profile, availability, deletion, trade inbox
+│   │   │   └── chat.ts         # User ↔ merchant coordination
+│   │   └── test/               # node:test — unit + route integration tests
+│   └── frontend/               # Mobile app (React/Vite, port 5181) — see README
 │       └── src/pages/
 │           ├── Home.tsx        # Balance + quick actions
 │           ├── ExploreMap.tsx  # Merchant map with P2P offers
@@ -232,15 +234,17 @@ agentcash-protocol/
 │           ├── CETESScreen.tsx # Tokenized bonds UI (Etherfuse)
 │           └── BlendScreen.tsx # Borrow / yield (Blend Protocol)
 ├── apps/
-│   ├── api/                    # Protocol API (Fastify + x402, port 3000)
-│   │   └── src/routes/
-│   │       ├── cash.ts         # cash/agents + cash/request (HTLC lock)
-│   │       ├── reputation.ts   # On-chain merchant reputation + NFT soulbound
-│   │       ├── bazaar.ts       # Cross-chain intent broadcasting + Soroban lock
-│   │       ├── demo.ts         # 6-step end-to-end agent demo runner
-│   │       ├── fund.ts         # Meta-demo: protocol funds itself
-│   │       └── services.ts     # Free service catalog
-│   └── web/                    # Protocol dashboard (React, port 5186)
+│   ├── api/                    # Protocol API (Fastify + x402, port 3000) — see README
+│   │   ├── src/lib/            # errors, validation, rate-limit, geo (distance sort)
+│   │   ├── src/routes/
+│   │   │   ├── cash.ts         # cash/agents (distance-sorted) + cash/request + history
+│   │   │   ├── reputation.ts   # On-chain merchant reputation + NFT soulbound
+│   │   │   ├── bazaar.ts       # Cross-chain intent broadcasting + Soroban lock
+│   │   │   ├── demo.ts         # 6-step end-to-end agent demo runner
+│   │   │   ├── fund.ts         # Meta-demo: protocol funds itself
+│   │   │   └── services.ts     # Free service catalog
+│   │   └── test/               # node:test — unit + route integration tests
+│   └── web/                    # Protocol dashboard (React, port 5186) — see README
 │       └── src/components/
 │           ├── DemoTerminal.tsx    # Live 6-step demo with tx hashes
 │           ├── BazaarFeed.tsx      # Agent intent social layer
@@ -253,7 +257,9 @@ agentcash-protocol/
 │   ├── PRODUCT_SCOPE.md
 │   ├── RETAIL_ROADMAP.md
 │   ├── DRIPS_TEAM_GUIDE.md
-│   └── UX_MANIFESTO.md
+│   ├── UX_MANIFESTO.md
+│   ├── ENVIRONMENT.md          # Every .env variable, per service
+│   └── LOCAL_SETUP.md          # Clone-to-running-demo walkthrough
 └── TECHNICAL.md                # On-chain vs demo scaffolding breakdown
 ```
 
