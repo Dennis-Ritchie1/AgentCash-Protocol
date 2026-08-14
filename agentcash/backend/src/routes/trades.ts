@@ -153,6 +153,13 @@ export async function tradesRoutes(app: FastifyInstance) {
     return buildReceipt(trade);
   });
 
+  // GET /api/trades/:id/audit — audit trail for a single trade
+  app.get("/trades/:id/audit", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    if (!trades.has(id)) return reply.code(404).send({ error: "not_found", message: "trade not found" });
+    return { entries: auditLog.listBySubject(id) };
+  });
+
   // GET /api/trades — history for a user, filterable by state, paginated
   app.get("/trades", async (req) => {
     const { address, state, limit, offset } = req.query as {
