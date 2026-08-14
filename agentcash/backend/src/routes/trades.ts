@@ -121,6 +121,29 @@ export async function tradesRoutes(app: FastifyInstance) {
     return trade;
   });
 
+  // POST /api/trades/:id/refund — permissionless refund after timeout, mirrors on-chain refund()
+  app.post("/trades/:id/refund", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const trade = trades.get(id);
+    if (!trade) return reply.code(404).send({ error: "not_found", message: "trade not found" });
+
+    const expired = new Date(trade.timeout_at).getTime() < Date.now();
+    if (!expired) {
+      const err = new AppError("conflict", "refund is only available after the trade times out");
+      return reply.code(err.status).send(errorBody(err));
+    }
+    try {
+      assertTransition(trade.state, "refunded");
+    } catch (err) {
+      if (err instanceof AppError) return reply.code(err.status).send(errorBody(err));
+      throw err;
+    }
+    trade.state = "refunded";
+    trade.updated_at = new Date().toISOString();
+    auditLog.record("trade.refunded", id);
+    return trade;
+  });
+
   // GET /api/trades — list all (for a user)
   app.get("/trades", async (req) => {
     const { address } = req.query as { address?: string };
