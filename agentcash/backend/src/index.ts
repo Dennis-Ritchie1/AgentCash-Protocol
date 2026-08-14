@@ -10,7 +10,13 @@ app.register(tradesRoutes, { prefix: "/api" });
 app.register(merchantsRoutes, { prefix: "/api" });
 app.register(chatRoutes, { prefix: "/api" });
 
-app.get("/health", async () => ({ status: "ok", service: "agentcash-backend", port: 3002 }));
+app.get("/health", async () => ({
+  status: "ok",
+  service: "agentcash-backend",
+  port: 3002,
+  uptime_seconds: Math.round(process.uptime()),
+  open_trades: [...trades.values()].filter((t) => t.state === "pending" || t.state === "locked").length,
+}));
 
 const port = Number(process.env.PORT ?? 3002);
 app.listen({ port, host: "0.0.0.0" }, (err) => {
