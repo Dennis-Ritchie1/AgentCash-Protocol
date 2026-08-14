@@ -35,6 +35,17 @@ test("POST /cash/request creates a request, then GET /cash/requests lists it", a
   assert.equal(body.requests[0].buyer, "GALICE");
 });
 
+test("GET /cash/agents sorts by real distance when lat/lng are given", async () => {
+  const app = await buildApp();
+  // Query from right next to Farmacia Guadalupe (lat 19.4195, lng -99.1617 in seed data)
+  const res = await app.inject({ method: "GET", url: "/api/v1/cash/agents?lat=19.4195&lng=-99.1617" });
+  const body = res.json();
+  assert.equal(body.merchants[0].name, "Farmacia Guadalupe");
+  for (let i = 1; i < body.merchants.length; i++) {
+    assert.ok(body.merchants[i - 1].distance_km <= body.merchants[i].distance_km);
+  }
+});
+
 test("GET /cash/request/:id 404s for unknown id", async () => {
   const app = await buildApp();
   const res = await app.inject({ method: "GET", url: "/api/v1/cash/request/unknown" });
