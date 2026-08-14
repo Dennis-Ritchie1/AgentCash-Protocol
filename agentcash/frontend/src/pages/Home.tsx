@@ -27,6 +27,15 @@ const RECENT_TX = [
   { label: "CETES yield", amount: "+$0.82 USDC", time: "3d ago" },
 ];
 
+function onActivateKey(handler: () => void) {
+  return (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handler();
+    }
+  };
+}
+
 export default function Home() {
   const navigate = useNavigate();
 
@@ -44,20 +53,20 @@ export default function Home() {
       </div>
 
       <div style={s.actions}>
-        <div style={s.btn} onClick={() => navigate("/map")} role="button" tabIndex={0}>
-          <span style={s.btnIcon}>💵</span>
+        <div style={s.btn} onClick={() => navigate("/map")} onKeyDown={onActivateKey(() => navigate("/map"))} role="button" tabIndex={0} aria-label="Cash Out">
+          <span style={s.btnIcon} aria-hidden="true">💵</span>
           <span style={s.btnLabel}>Cash Out</span>
         </div>
-        <div style={s.btn} role="button" tabIndex={0}>
-          <span style={s.btnIcon}>📥</span>
+        <div style={s.btn} role="button" tabIndex={0} aria-label="Deposit">
+          <span style={s.btnIcon} aria-hidden="true">📥</span>
           <span style={s.btnLabel}>Deposit</span>
         </div>
-        <div style={s.btn} onClick={() => navigate("/cetes")} role="button" tabIndex={0}>
-          <span style={s.btnIcon}>📊</span>
+        <div style={s.btn} onClick={() => navigate("/cetes")} onKeyDown={onActivateKey(() => navigate("/cetes"))} role="button" tabIndex={0} aria-label="CETES">
+          <span style={s.btnIcon} aria-hidden="true">📊</span>
           <span style={s.btnLabel}>CETES</span>
         </div>
-        <div style={s.btn} onClick={() => navigate("/blend")} role="button" tabIndex={0}>
-          <span style={s.btnIcon}>🏦</span>
+        <div style={s.btn} onClick={() => navigate("/blend")} onKeyDown={onActivateKey(() => navigate("/blend"))} role="button" tabIndex={0} aria-label="Blend DeFi">
+          <span style={s.btnIcon} aria-hidden="true">🏦</span>
           <span style={s.btnLabel}>Blend DeFi</span>
         </div>
       </div>
